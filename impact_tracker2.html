@@ -79,16 +79,16 @@
 
 <script>
 const data = [
-  { name:'Почему баеры не создали заказ', type:'Количественное (UX)', contrib:'Продукт', pct:86, price:0.5, sp:3, total:6, changes:'Изменили точки входа в создание заказа СД' },
-  { name:'Причины оттока XS/S исполнителей', type:'Количественное (UX)', contrib:'Бизнес', pct:71, price:0.6, sp:3, total:5, changes:null },
-  { name:'UX-тест селлерского ИИ агента v1', type:'UX тесты, userday', contrib:'Продукт', pct:71, price:0.6, sp:3, total:5, changes:'Взяли в работу POC ver 2.0 в S1 Q2 2026' },
-  { name:'Причины снижения трат на Авито', type:'Качественное (UX)', contrib:'Бизнес', pct:57, price:1.0, sp:4, total:4, changes:null },
-  { name:'Почему селлеры отказываются от SD', type:'Количественное (UX)', contrib:'Продукт', pct:57, price:0.75, sp:3, total:4, changes:null },
-  { name:'Почему исполнители не назначили цену', type:'Качественное (UX)', contrib:'Продукт', pct:57, price:0.75, sp:3, total:4, changes:'Доработали форму создания заказа, заблокировали чат селлеру до начала коммуникации' },
-  { name:'Тест баннеров превалидации', type:'Немодер', contrib:'Продукт', pct:43, price:0.67, sp:2, total:3, changes:'Сделали правильные тексты, получили хорошую конверсию' },
-  { name:'Почему исполнители отключили SD', type:'Количественное (UX)', contrib:'Продукт', pct:43, price:1.0, sp:3, total:3, changes:null },
-  { name:'Каталог проектов / Проверка идеи', type:'Качественное (UX)', contrib:'Бизнес', pct:null, price:null, sp:5, total:null, changes:null },
-  { name:'Сравнение инструментов исполнителей', type:'Количественное (UX)', contrib:'Бизнес', pct:null, price:null, sp:6, total:null, changes:null },
+  { name:'Почему баеры не создали заказ', type:'Количественное (UX)', contrib:'Продукт', pct:86, price:0.5, sp:3, total:6, b1:2, b2:1, b3:3, changes:'Изменили точки входа в создание заказа СД' },
+  { name:'Причины оттока XS/S исполнителей', type:'Количественное (UX)', contrib:'Бизнес', pct:71, price:0.6, sp:3, total:5, b1:2, b2:2, b3:1, changes:null },
+  { name:'UX-тест селлерского ИИ агента v1', type:'UX тесты, userday', contrib:'Продукт', pct:71, price:0.6, sp:3, total:5, b1:1, b2:2, b3:2, changes:'Взяли в работу POC ver 2.0 в S1 Q2 2026' },
+  { name:'Причины снижения трат на Авито', type:'Качественное (UX)', contrib:'Бизнес', pct:57, price:1.0, sp:4, total:4, b1:2, b2:1, b3:1, changes:null },
+  { name:'Почему селлеры отказываются от SD', type:'Количественное (UX)', contrib:'Продукт', pct:57, price:0.75, sp:3, total:4, b1:1, b2:2, b3:1, changes:null },
+  { name:'Почему исполнители не назначили цену', type:'Качественное (UX)', contrib:'Продукт', pct:57, price:0.75, sp:3, total:4, b1:1, b2:1, b3:2, changes:'Доработали форму создания заказа, заблокировали чат селлеру до начала коммуникации' },
+  { name:'Тест баннеров превалидации', type:'Немодер', contrib:'Продукт', pct:43, price:0.67, sp:2, total:3, b1:1, b2:0, b3:2, changes:'Сделали правильные тексты, получили хорошую конверсию' },
+  { name:'Почему исполнители отключили SD', type:'Количественное (UX)', contrib:'Продукт', pct:43, price:1.0, sp:3, total:3, b1:1, b2:1, b3:1, changes:null },
+  { name:'Каталог проектов / Проверка идеи', type:'Качественное (UX)', contrib:'Бизнес', pct:null, price:null, sp:5, total:null, b1:null, b2:null, b3:null, changes:null },
+  { name:'Сравнение инструментов исполнителей', type:'Количественное (UX)', contrib:'Бизнес', pct:null, price:null, sp:6, total:null, b1:null, b2:null, b3:null, changes:null },
 ];
 
 const typeColors = {
@@ -129,6 +129,35 @@ function toggleChanges(id) {
   if (b) b.classList.toggle('visible');
 }
 
+function toggleBreakdown(id) {
+  const b = document.getElementById('bd-'+id);
+  if (b) b.classList.toggle('visible');
+}
+
+function buildScoreBreakdown(d, idx) {
+  if (d.b1===null) return '';
+  const rows = [
+    { label:'Частота обращений', score:d.b1, max:2 },
+    { label:'Артефакты', score:d.b2, max:2 },
+    { label:'Влияние на решения', score:d.b3, max:3 },
+  ];
+  const html = rows.map(s => {
+    const barW = Math.round((s.score/s.max)*100);
+    const col = s.score===0 ? '#f87171' : s.score===s.max ? '#34d399' : '#fbbf24';
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
+      <div style="font-size:11px;color:#64748b;min-width:140px;">${s.label}</div>
+      <div style="flex:1;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;">
+        <div style="height:100%;width:${barW}%;background:${col};border-radius:2px;"></div>
+      </div>
+      <div style="font-size:11px;font-weight:600;color:${col};min-width:28px;text-align:right;">${s.score}/${s.max}</div>
+    </div>`;
+  }).join('');
+  return `<div class="changes-block" id="bd-${idx}" style="border-left-color:rgba(255,255,255,0.1);">
+    <div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Разбивка по разрезам</div>
+    ${html}
+  </div>`;
+}
+
 function buildRow(d, idx, isLow) {
   const tc = typeColors[d.type] || { bg:'rgba(255,255,255,0.05)', text:'#94a3b8', bar:'#475569' };
   const cc = contribColors[d.contrib] || '#475569';
@@ -141,16 +170,17 @@ function buildRow(d, idx, isLow) {
     ? (isPending ? '#64748b' : d.price<=0.6 ? '#34d399' : d.price>=1.0 ? '#f87171' : '#e2e8f0')
     : pctColor(isPending ? null : d.pct);
   const hasChanges = !!d.changes;
+  const hasBreakdown = d.b1 !== null;
 
   const card = document.createElement('div');
   card.className = 'row-card' + (isLow ? ' low' : '');
   card.innerHTML = `
-    <div class="row-main" ${hasChanges ? 'onclick="toggleChanges('+idx+')" style="cursor:pointer;"' : ''}>
+    <div class="row-main">
       <div style="width:8px;height:8px;border-radius:50%;background:${isPending?'#475569':cc};flex-shrink:0;"></div>
       <div style="flex:1;min-width:0;">
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px;">
           <div style="font-size:13px;font-weight:500;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.name}</div>
-          ${hasChanges ? '<span style="font-size:10px;color:#60a5fa;white-space:nowrap;flex-shrink:0;">что изменилось ↓</span>' : ''}
+          ${hasChanges ? '<span style="font-size:10px;color:#60a5fa;white-space:nowrap;flex-shrink:0;cursor:pointer;" onclick="toggleChanges('+idx+')">что изменилось ↓</span>' : ''}
         </div>
         <div class="bar-outer"><div class="bar-inner" style="width:${barPct}%;background:${isPending?'#334155':isLow?'#f87171':tc.bar};"></div></div>
       </div>
@@ -159,8 +189,10 @@ function buildRow(d, idx, isLow) {
         <div style="font-size:15px;font-weight:600;color:${metricColor};">${metricVal}</div>
         <div style="font-size:11px;color:#475569;margin-top:2px;">${d.sp} SP</div>
       </div>
+      ${hasBreakdown ? `<div onclick="toggleBreakdown(${idx})" style="cursor:pointer;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);color:#475569;font-size:10px;white-space:nowrap;flex-shrink:0;transition:all 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">разрезы ↕</div>` : ''}
     </div>
     ${hasChanges ? '<div class="changes-block" id="ch-'+idx+'"><div style="font-size:10px;color:#60a5fa;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;">Что изменилось</div>'+d.changes+'</div>' : ''}
+    ${buildScoreBreakdown(d, idx)}
   `;
   return card;
 }
@@ -199,7 +231,23 @@ function render() {
       container.appendChild(buildRow(d, data.indexOf(d), true));
       const rc = document.createElement('div');
       rc.className = 'reason-card';
-      rc.innerHTML = '<div style="font-size:10px;color:#f87171;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Возможные причины</div>'+getLowReasons(d);
+      const scoreRows = [
+        { label:'Частота обращений', score: d.b1, max:2 },
+        { label:'Артефакты', score: d.b2, max:2 },
+        { label:'Влияние на решения', score: d.b3, max:3 },
+      ];
+      const scoreHtml = scoreRows.map(s => {
+        const barW = Math.round((s.score/s.max)*100);
+        const col = s.score===0 ? '#f87171' : s.score===s.max ? '#34d399' : '#fbbf24';
+        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+          <div style="font-size:11px;color:#64748b;min-width:140px;">${s.label}</div>
+          <div style="flex:1;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;">
+            <div style="height:100%;width:${barW}%;background:${col};border-radius:2px;"></div>
+          </div>
+          <div style="font-size:11px;font-weight:600;color:${col};min-width:30px;text-align:right;">${s.score}/${s.max}</div>
+        </div>`;
+      }).join('');
+      rc.innerHTML = '<div style="font-size:10px;color:#f87171;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Разбивка по разрезам</div>'+scoreHtml+'<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);"><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Возможные причины</div>'+getLowReasons(d)+'</div>';
       container.appendChild(rc);
     });
     document.getElementById('m-total').textContent = low.length;
