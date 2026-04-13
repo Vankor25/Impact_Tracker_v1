@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impact Tracker · SE Q1 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #0f1117; color: #e2e8f0; margin: 0; padding: 0; }
+  .nav-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; background: transparent; transition: all 0.15s; }
+  .nav-pill.active { background: rgba(255,255,255,0.08); color: #e2e8f0; border-color: rgba(255,255,255,0.2); }
+  .nav-pill:hover:not(.active) { background: rgba(255,255,255,0.05); }
+  .nav-pill.warn { border-color: rgba(248,113,113,0.3); color: #f87171; }
+  .nav-pill.warn.active { background: rgba(248,113,113,0.1); color: #f87171; border-color: rgba(248,113,113,0.5); }
+  .metric-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; }
+  .row-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px 16px; transition: background 0.15s; }
+  .row-card:hover { background: rgba(255,255,255,0.06); }
+  .row-card.low { border-color: rgba(248,113,113,0.2); background: rgba(248,113,113,0.04); }
+  .row-card.low:hover { background: rgba(248,113,113,0.08); }
+  .row-main { display: flex; align-items: center; gap: 12px; }
+  .type-badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+  .bar-outer { flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .bar-inner { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #94a3b8; cursor: pointer; transition: all 0.15s; }
+  .filter-btn.on { background: rgba(255,255,255,0.08); color: #e2e8f0; border-color: rgba(255,255,255,0.2); }
+  .filter-btn:hover:not(.on) { background: rgba(255,255,255,0.04); }
+  .group-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 16px; }
+  .changes-block { margin-top: 10px; padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border-left: 2px solid rgba(96,165,250,0.4); font-size: 12px; color: #94a3b8; line-height: 1.6; display: none; }
+  .changes-block.visible { display: block; }
+  .warn-banner { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; font-size: 13px; color: #fca5a5; }
+  .reason-card { margin: -2px 0 8px; padding: 12px 16px; background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.15); border-top: none; border-radius: 0 0 10px 10px; font-size: 12px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div style="max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem;">
+
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:11px;color:#64748b;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px;">SE команда · Q1 2026</div>
+      <h1 style="font-size:22px;font-weight:600;color:#f1f5f9;margin:0 0 4px;">Impact tracker</h1>
+      <p style="font-size:13px;color:#64748b;margin:0;">Оценка влияния исследований на решения команды</p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="nav-pill active" onclick="setView('impact',this)">Влияние</button>
+      <button class="nav-pill" onclick="setView('type',this)">По типу</button>
+      <button class="nav-pill" onclick="setView('contrib',this)">По контрибьютору</button>
+      <button class="nav-pill" onclick="setView('efficiency',this)">Эффективность</button>
+      <button class="nav-pill warn" onclick="setView('low',this)">Низкий балл</button>
+      <button class="nav-pill" onclick="setView('insights',this)">Выводы</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.5rem;">
+    <div class="metric-card"><div style="font-size:11px;color:#64748b;margin-bottom:6px;">Исследований</div><div style="font-size:22px;font-weight:600;color:#f1f5f9;" id="m-total">10</div><div style="font-size:11px;color:#64748b;margin-top:3px;">за Q1 2026</div></div>
+    <div class="metric-card"><div style="font-size:11px;color:#64748b;margin-bottom:6px;">Среднее влияние</div><div style="font-size:22px;font-weight:600;color:#f1f5f9;" id="m-avg">62%</div><div style="font-size:11px;color:#64748b;margin-top:3px;">от макс. балла</div></div>
+    <div class="metric-card"><div style="font-size:11px;color:#64748b;margin-bottom:6px;">Лучший результат</div><div style="font-size:22px;font-weight:600;color:#34d399;" id="m-top">86%</div><div style="font-size:11px;color:#64748b;margin-top:3px;">Баеры / SD заказ</div></div>
+    <div class="metric-card"><div style="font-size:11px;color:#64748b;margin-bottom:6px;">Ожидают оценки</div><div style="font-size:22px;font-weight:600;color:#f59e0b;" id="m-pending">2</div><div style="font-size:11px;color:#64748b;margin-top:3px;">вернёмся позже</div></div>
+  </div>
+
+  <div id="filters-row" style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center;">
+    <span style="font-size:12px;color:#64748b;">Тип:</span>
+    <button class="filter-btn on" onclick="toggleFilter('all',this)">Все</button>
+    <button class="filter-btn" onclick="toggleFilter('Количественное (UX)',this)">Количественное</button>
+    <button class="filter-btn" onclick="toggleFilter('Качественное (UX)',this)">Качественное</button>
+    <button class="filter-btn" onclick="toggleFilter('UX тесты, userday',this)">UX-тест</button>
+    <button class="filter-btn" onclick="toggleFilter('Немодер',this)">Немодер</button>
+  </div>
+
+  <div id="main-view" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+  <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.07);display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+    <span style="font-size:12px;color:#475569;">Контрибьютор:</span>
+    <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:#94a3b8;"><span style="width:8px;height:8px;border-radius:50%;background:#378ADD;display:inline-block;"></span>Продукт</span>
+    <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:#94a3b8;"><span style="width:8px;height:8px;border-radius:50%;background:#1D9E75;display:inline-block;"></span>Бизнес</span>
+    <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:#94a3b8;"><span style="width:8px;height:8px;border-radius:50%;background:#475569;display:inline-block;"></span>Ожидает оценки</span>
+  </div>
+</div>
+
+<script>
+const data = [
+  { name:'Почему баеры не создали заказ', type:'Количественное (UX)', contrib:'Продукт', pct:86, price:0.5, sp:3, total:6, changes:'Изменили точки входа в создание заказа СД' },
+  { name:'Причины оттока XS/S исполнителей', type:'Количественное (UX)', contrib:'Бизнес', pct:71, price:0.6, sp:3, total:5, changes:null },
+  { name:'UX-тест селлерского ИИ агента v1', type:'UX тесты, userday', contrib:'Продукт', pct:71, price:0.6, sp:3, total:5, changes:'Взяли в работу POC ver 2.0 в S1 Q2 2026' },
+  { name:'Причины снижения трат на Авито', type:'Качественное (UX)', contrib:'Бизнес', pct:57, price:1.0, sp:4, total:4, changes:null },
+  { name:'Почему селлеры отказываются от SD', type:'Количественное (UX)', contrib:'Продукт', pct:57, price:0.75, sp:3, total:4, changes:null },
+  { name:'Почему исполнители не назначили цену', type:'Качественное (UX)', contrib:'Продукт', pct:57, price:0.75, sp:3, total:4, changes:'Доработали форму создания заказа, заблокировали чат селлеру до начала коммуникации' },
+  { name:'Тест баннеров превалидации', type:'Немодер', contrib:'Продукт', pct:43, price:0.67, sp:2, total:3, changes:'Сделали правильные тексты, получили хорошую конверсию' },
+  { name:'Почему исполнители отключили SD', type:'Количественное (UX)', contrib:'Продукт', pct:43, price:1.0, sp:3, total:3, changes:null },
+  { name:'Каталог проектов / Проверка идеи', type:'Качественное (UX)', contrib:'Бизнес', pct:null, price:null, sp:5, total:null, changes:null },
+  { name:'Сравнение инструментов исполнителей', type:'Количественное (UX)', contrib:'Бизнес', pct:null, price:null, sp:6, total:null, changes:null },
+];
+
+const typeColors = {
+  'Количественное (UX)':{ bg:'rgba(55,138,221,0.15)', text:'#60a5fa', bar:'#378ADD' },
+  'Качественное (UX)':  { bg:'rgba(29,158,117,0.15)', text:'#34d399', bar:'#1D9E75' },
+  'UX тесты, userday':  { bg:'rgba(127,119,221,0.15)', text:'#a78bfa', bar:'#7F77DD' },
+  'Немодер':            { bg:'rgba(239,159,39,0.15)', text:'#fbbf24', bar:'#EF9F27' },
+};
+const contribColors = { 'Продукт':'#378ADD', 'Бизнес':'#1D9E75' };
+const LOW = 50;
+let currentFilter = 'all';
+let currentView = 'impact';
+
+function toggleFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+
+function setView(v, btn) {
+  currentView = v;
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('filters-row').style.display = (v==='low'||v==='insights') ? 'none' : 'flex';
+  render();
+}
+
+function pctColor(p) {
+  if (p===null) return '#64748b';
+  if (p>=70) return '#34d399';
+  if (p>=50) return '#e2e8f0';
+  return '#f87171';
+}
+
+function toggleChanges(id) {
+  const b = document.getElementById('ch-'+id);
+  if (b) b.classList.toggle('visible');
+}
+
+function buildRow(d, idx, isLow) {
+  const tc = typeColors[d.type] || { bg:'rgba(255,255,255,0.05)', text:'#94a3b8', bar:'#475569' };
+  const cc = contribColors[d.contrib] || '#475569';
+  const isPending = d.pct === null;
+  const barPct = isPending ? 0 : d.pct;
+  const metricVal = currentView==='efficiency'
+    ? (isPending ? '—' : d.price.toFixed(2)+' SP/б')
+    : (isPending ? 'рано' : d.pct+'%');
+  const metricColor = currentView==='efficiency'
+    ? (isPending ? '#64748b' : d.price<=0.6 ? '#34d399' : d.price>=1.0 ? '#f87171' : '#e2e8f0')
+    : pctColor(isPending ? null : d.pct);
+  const hasChanges = !!d.changes;
+
+  const card = document.createElement('div');
+  card.className = 'row-card' + (isLow ? ' low' : '');
+  card.innerHTML = `
+    <div class="row-main" ${hasChanges ? 'onclick="toggleChanges('+idx+')" style="cursor:pointer;"' : ''}>
+      <div style="width:8px;height:8px;border-radius:50%;background:${isPending?'#475569':cc};flex-shrink:0;"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px;">
+          <div style="font-size:13px;font-weight:500;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.name}</div>
+          ${hasChanges ? '<span style="font-size:10px;color:#60a5fa;white-space:nowrap;flex-shrink:0;">что изменилось ↓</span>' : ''}
+        </div>
+        <div class="bar-outer"><div class="bar-inner" style="width:${barPct}%;background:${isPending?'#334155':isLow?'#f87171':tc.bar};"></div></div>
+      </div>
+      <span class="type-badge" style="background:${tc.bg};color:${tc.text};">${d.type.replace(' (UX)','')}</span>
+      <div style="min-width:70px;text-align:right;flex-shrink:0;">
+        <div style="font-size:15px;font-weight:600;color:${metricColor};">${metricVal}</div>
+        <div style="font-size:11px;color:#475569;margin-top:2px;">${d.sp} SP</div>
+      </div>
+    </div>
+    ${hasChanges ? '<div class="changes-block" id="ch-'+idx+'"><div style="font-size:10px;color:#60a5fa;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;">Что изменилось</div>'+d.changes+'</div>' : ''}
+  `;
+  return card;
+}
+
+function getLowReasons(d) {
+  const r = [];
+  if (d.type==='Немодер') r.push('Немодерируемые исследования реже приводят к прямым изменениям решений');
+  if (d.price>=1.0) r.push('Высокая стоимость относительно результата — возможно, стоит пересмотреть объём следующего');
+  if (!d.changes) r.push('Нет зафиксированных изменений в продукте — возможно, результаты не были доведены до команды');
+  if (d.pct<=43) r.push('Исследование могло не попасть в нужный момент принятия решений');
+  if (!r.length) r.push('Стоит обсудить с командой, почему результаты не повлияли на решения');
+  return r.map(x => '<div style="display:flex;gap:8px;margin-bottom:4px;"><span style="color:#f87171;flex-shrink:0;">·</span><span>'+x+'</span></div>').join('');
+}
+
+function render() {
+  const filtered = currentFilter==='all' ? data : data.filter(d=>d.type===currentFilter);
+  const container = document.getElementById('main-view');
+  container.innerHTML = '';
+
+  if (currentView==='impact' || currentView==='efficiency') {
+    const sorted = [...filtered].sort((a,b) => {
+      if (a.pct===null && b.pct===null) return 0;
+      if (a.pct===null) return 1;
+      if (b.pct===null) return -1;
+      return currentView==='efficiency' ? a.price-b.price : b.pct-a.pct;
+    });
+    sorted.forEach(d => container.appendChild(buildRow(d, data.indexOf(d), false)));
+
+  } else if (currentView==='low') {
+    const low = data.filter(d => d.pct!==null && d.pct<LOW).sort((a,b)=>a.pct-b.pct);
+    const banner = document.createElement('div');
+    banner.className = 'warn-banner';
+    banner.innerHTML = '<strong style="color:#f87171;">⚠ '+low.length+' исследования</strong> набрали ниже '+LOW+'% влияния — стоит разобраться, почему так получилось.';
+    container.appendChild(banner);
+    low.forEach(d => {
+      container.appendChild(buildRow(d, data.indexOf(d), true));
+      const rc = document.createElement('div');
+      rc.className = 'reason-card';
+      rc.innerHTML = '<div style="font-size:10px;color:#f87171;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Возможные причины</div>'+getLowReasons(d);
+      container.appendChild(rc);
+    });
+    document.getElementById('m-total').textContent = low.length;
+    document.getElementById('m-avg').textContent = low.length ? Math.round(low.reduce((s,d)=>s+d.pct,0)/low.length)+'%' : '—';
+    document.getElementById('m-top').textContent = '< '+LOW+'%';
+    document.getElementById('m-pending').textContent = 0;
+    return;
+
+  } else if (currentView==='insights') {
+    const ins = [
+      { icon:'01', color:'#34d399', title:'Количественные исследования эффективнее качественных', body:'Среднее влияние количественных — 64% при цене 0.71 SP/балл. Качественные дают 57% при 0.88 SP/балл. Разница небольшая, но стабильная.', tag:'По типу', tBg:'rgba(55,138,221,0.15)', tC:'#60a5fa' },
+      { icon:'02', color:'#60a5fa', title:'Гипотеза «бизнес менее эффективен» не подтверждается', body:'Исследования от бизнеса в среднем влиятельнее (64% vs 60%), но обходятся дороже (0.8 vs 0.71 SP/балл). Скорее разный характер задач, чем разная эффективность.', tag:'По контрибьютору', tBg:'rgba(29,158,117,0.15)', tC:'#34d399' },
+      { icon:'03', color:'#fbbf24', title:'Лучший результат квартала — исследование про баеров', body:'86% влияния при цене 0.5 SP/балл. Привело к стратегическому изменению точек входа в создание SD-заказа.', tag:'Лидер квартала', tBg:'rgba(239,159,39,0.15)', tC:'#fbbf24' },
+      { icon:'04', color:'#a78bfa', title:'2 исследования ещё ждут оценки', body:'«Каталог проектов» и «Сравнение инструментов» — оба от бизнеса с высокими SP (5 и 6). Когда придёт оценка, средние показатели могут заметно измениться.', tag:'Ожидают', tBg:'rgba(127,119,221,0.15)', tC:'#a78bfa' },
+      { icon:'05', color:'#94a3b8', title:'Выборка пока мала для уверенных выводов', body:'8 оценённых исследований — хороший старт, но паттерны станут значимыми после 2–3 кварталов.', tag:'Методология', tBg:'rgba(148,163,184,0.1)', tC:'#94a3b8' },
+    ];
+    ins.forEach(i => {
+      const c = document.createElement('div');
+      c.className = 'group-card';
+      c.style.cssText = 'margin-bottom:8px;display:flex;gap:16px;align-items:flex-start;';
+      c.innerHTML = '<div style="font-size:11px;font-weight:600;color:'+i.color+';min-width:24px;padding-top:2px;opacity:0.7;">'+i.icon+'</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;"><div style="font-size:14px;font-weight:500;color:#e2e8f0;">'+i.title+'</div><span style="font-size:11px;padding:2px 8px;border-radius:20px;background:'+i.tBg+';color:'+i.tC+';">'+i.tag+'</span></div><div style="font-size:13px;color:#94a3b8;line-height:1.6;">'+i.body+'</div></div>';
+      container.appendChild(c);
+    });
+    document.getElementById('m-total').textContent='5';
+    document.getElementById('m-avg').textContent='3 сильных';
+    document.getElementById('m-top').textContent='Q2 →';
+    document.getElementById('m-pending').textContent='2';
+    return;
+
+  } else {
+    const gk = currentView==='type' ? 'type' : 'contrib';
+    const groups = {};
+    filtered.filter(d=>d.pct!==null).forEach(d => {
+      if (!groups[d[gk]]) groups[d[gk]] = [];
+      groups[d[gk]].push(d);
+    });
+    Object.entries(groups).sort((a,b)=>{
+      return (b[1].reduce((s,i)=>s+i.pct,0)/b[1].length)-(a[1].reduce((s,i)=>s+i.pct,0)/a[1].length);
+    }).forEach(([key,items]) => {
+      const avgPct = Math.round(items.reduce((s,i)=>s+i.pct,0)/items.length);
+      const avgPrice = (items.reduce((s,i)=>s+i.price,0)/items.length).toFixed(2);
+      const tc = typeColors[key]||{ bg:'rgba(255,255,255,0.05)', text:'#94a3b8', bar:'#475569' };
+      const barColor = contribColors[key]||tc.bar;
+      const b = document.createElement('div');
+      b.className = 'group-card';
+      b.style.marginBottom = '6px';
+      b.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;"><div style="font-size:14px;font-weight:500;color:#e2e8f0;">'+key.replace(' (UX)','')+'</div><div style="display:flex;gap:20px;"><div style="text-align:right;"><div style="font-size:10px;color:#475569;margin-bottom:2px;">влияние</div><div style="font-size:16px;font-weight:600;color:'+pctColor(avgPct)+';">'+avgPct+'%</div></div><div style="text-align:right;"><div style="font-size:10px;color:#475569;margin-bottom:2px;">цена (SP/балл)</div><div style="font-size:16px;font-weight:600;color:#e2e8f0;">'+avgPrice+'</div></div><div style="text-align:right;"><div style="font-size:10px;color:#475569;margin-bottom:2px;">исследований</div><div style="font-size:16px;font-weight:600;color:#e2e8f0;">'+items.length+'</div></div></div></div><div style="height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-bottom:10px;"><div style="height:100%;width:'+avgPct+'%;background:'+barColor+';border-radius:3px;"></div></div><div style="font-size:11px;color:#475569;">'+items.map(i=>i.name).join(' · ')+'</div>';
+      container.appendChild(b);
+    });
+  }
+
+  const rated = filtered.filter(d=>d.pct!==null);
+  const avgPct = rated.length ? Math.round(rated.reduce((s,d)=>s+d.pct,0)/rated.length) : '—';
+  const top = rated.length ? rated.reduce((a,b)=>a.pct>b.pct?a:b) : null;
+  document.getElementById('m-total').textContent = filtered.length;
+  document.getElementById('m-avg').textContent = rated.length ? avgPct+'%' : '—';
+  document.getElementById('m-top').textContent = top ? top.pct+'%' : '—';
+  document.getElementById('m-pending').textContent = filtered.filter(d=>d.pct===null).length;
+}
+
+render();
+</script>
+</body>
+</html>
